@@ -1,0 +1,43 @@
+@model IReadOnlyList<DigitalResource>
+@{
+    ViewData["Title"] = "Tài liệu số";
+}
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 pb-2 gap-2">
+            <h5 class="card-title mb-0">Danh sách tài liệu số</h5>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm tài liệu</a>
+        </div>
+        <form method="get" asp-action="Index" class="row g-2 mb-3">
+            <div class="col-md-6"><input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo tên tài liệu hoặc tên sách" /></div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Tìm</button></div>
+            <div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Tên tài liệu</th><th>Sách</th><th>Định dạng</th><th>Ngày tải lên</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+                <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Chưa có tài liệu số phù hợp.</td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.Book.Title <span class="text-muted">(@item.Book.ISBN)</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(item.MediaType) ? "—" : item.MediaType)</td>
+                        <td>@item.UploadedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@if (item.IsActive) { <span class="badge bg-success">Hoạt động</span> } else { <span class="badge bg-secondary">Ẩn</span> }</td>
+                        <td class="text-end text-nowrap">
+                            @if (item.IsActive) { <a asp-action="Download" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success"><i class="bi bi-download"></i> Tải</a> }
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Xóa</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

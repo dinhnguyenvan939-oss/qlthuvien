@@ -1,0 +1,44 @@
+@model DigitalResourceFormViewModel
+@{
+    var isEdit = Model.Id != 0;
+    var formAction = (string)ViewData["FormAction"]!;
+    ViewData["Title"] = isEdit ? "Sửa tài liệu số" : "Thêm tài liệu số";
+    var hasBooks = ((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Books).Any();
+}
+<div class="card"><div class="card-body">
+    <h5 class="card-title">Thông tin tài liệu số</h5>
+    @if (!hasBooks) { <div class="alert alert-warning">Chưa có sách để liên kết. Hãy thêm sách trước khi tạo tài liệu số.</div> }
+    <form asp-action="@formAction" method="post" enctype="multipart/form-data" class="row g-3">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-12">
+            <label asp-for="BookId" class="form-label"></label>
+            <select asp-for="BookId" class="form-select" asp-items="ViewBag.Books"><option value="0">Chọn sách</option></select>
+            <span asp-validation-for="BookId" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Upload" class="form-label">Tệp tài liệu (PDF, EPUB, DOC, DOCX, TXT; tối đa 25 MB)</label>
+            @if (isEdit)
+            {
+                <div class="mb-2">Tệp hiện tại: <a asp-action="Download" asp-route-id="@Model.Id">Tải xuống</a></div>
+                <input asp-for="Upload" type="file" class="form-control" accept=".pdf,.epub,.doc,.docx,.txt" />
+                <div class="form-text">Để trống nếu muốn giữ tệp hiện tại.</div>
+            }
+            else
+            {
+                <input asp-for="Upload" type="file" class="form-control" accept=".pdf,.epub,.doc,.docx,.txt" required />
+            }
+            <span asp-validation-for="Upload" class="text-danger small"></span>
+        </div>
+        <div class="col-12"><div class="form-check form-switch"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary" disabled="@(!hasBooks)"><i class="bi bi-save"></i> Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div></div>

@@ -468,6 +468,9 @@ ehthumbs_vista.db
 # Recycle Bin used on file shares
 $RECYCLE.BIN/
 
+# Uploaded digital library resources (keep uploaded binaries out of Git)
+/App_Data/DigitalResources/
+
 # Windows Installer files
 *.cab
 *.msi

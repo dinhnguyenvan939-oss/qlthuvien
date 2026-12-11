@@ -115,4 +115,8 @@ Mật khẩu được lưu dạng PBKDF2 hash. Không dùng mật khẩu mẫu h
 - `wwwroot`: CSS, JavaScript, hình ảnh và tài nguyên giao diện.
 - `QuanLyThuVien.sql`: script tạo database và dữ liệu mẫu.
 
+## Tài liệu số
+
+Trong khu vực Admin, mục **Quản lý tài liệu số** cho phép gắn tài liệu vào một sách, tìm kiếm, tải xuống, sửa metadata/thay tệp và xóa. Hỗ trợ PDF, EPUB, DOC, DOCX và TXT, tối đa 25 MB mỗi tệp. Tệp được lưu ngoài `wwwroot` trong `App_Data/DigitalResources` và được phục vụ qua endpoint có xác thực; thư mục này được Git bỏ qua.
+
 Khi bổ sung chức năng, tiếp tục theo cách tổ chức MVC của dự án và tham khảo `D:\ASPNET\QLKTX\learner` về quy ước cấu trúc. Chỉ tham khảo code/tổ chức; không thay đổi database `QLKTX`.

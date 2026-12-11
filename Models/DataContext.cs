@@ -52,7 +52,13 @@ public class DataContext : DbContext
             new AdminMenu { AdminMenuID = 3, ItemName = "Quản lý danh mục sách", ItemLevel = 1, ParentLevel = 0, ItemOrder = 3, IsActive = true, Icon = "bi bi-book", IdName = "catalog-nav" },
             new AdminMenu { AdminMenuID = 4, ItemName = "Danh mục", ItemLevel = 2, ParentLevel = 3, ItemOrder = 1, IsActive = true, AreaName = "Admin", ControllerName = "Categories", ActionName = "Index", Icon = "bi bi-circle" },
             new AdminMenu { AdminMenuID = 5, ItemName = "Thể loại", ItemLevel = 2, ParentLevel = 3, ItemOrder = 2, IsActive = true, AreaName = "Admin", ControllerName = "Genres", ActionName = "Index", Icon = "bi bi-circle" },
-            new AdminMenu { AdminMenuID = 6, ItemName = "Quản lý quá hạn", ItemLevel = 1, ParentLevel = 0, ItemOrder = 4, IsActive = true, AreaName = "Admin", ControllerName = "Overdue", ActionName = "Index", Icon = "bi bi-clock-history" });
+            new AdminMenu { AdminMenuID = 6, ItemName = "Quản lý sách", ItemLevel = 1, ParentLevel = 0, ItemOrder = 4, IsActive = true, Icon = "bi bi-book", IdName = "books-nav" },
+            new AdminMenu { AdminMenuID = 7, ItemName = "Quản lý NXB", ItemLevel = 2, ParentLevel = 6, ItemOrder = 1, IsActive = true, AreaName = "Admin", ControllerName = "Publishers", ActionName = "Index", Icon = "bi bi-circle" },
+            new AdminMenu { AdminMenuID = 9, ItemName = "Quản lý chi tiết sách", ItemLevel = 2, ParentLevel = 6, ItemOrder = 2, IsActive = true, AreaName = "Admin", ControllerName = "Books", ActionName = "Index", Icon = "bi bi-circle" },
+            new AdminMenu { AdminMenuID = 10, ItemName = "Quản lý tác giả", ItemLevel = 2, ParentLevel = 6, ItemOrder = 3, IsActive = true, AreaName = "Admin", ControllerName = "Authors", ActionName = "Index", Icon = "bi bi-circle" },
+            new AdminMenu { AdminMenuID = 11, ItemName = "Quản lý tài liệu số", ItemLevel = 1, ParentLevel = 0, ItemOrder = 5, IsActive = true, AreaName = "Admin", ControllerName = "DigitalResources", ActionName = "Index", Icon = "bi bi-file-earmark-pdf" },
+            new AdminMenu { AdminMenuID = 12, ItemName = "Quản lý mượn trả", ItemLevel = 1, ParentLevel = 0, ItemOrder = 6, IsActive = true, AreaName = "Admin", ControllerName = "Loans", ActionName = "Index", Icon = "bi bi-arrow-left-right" },
+            new AdminMenu { AdminMenuID = 13, ItemName = "Quản lý quá hạn", ItemLevel = 1, ParentLevel = 0, ItemOrder = 7, IsActive = true, AreaName = "Admin", ControllerName = "Overdue", ActionName = "Index", Icon = "bi bi-clock-history" });
         builder.Entity<AdminMenu>(entity =>
         {
             entity.ToTable("AdminMenu");

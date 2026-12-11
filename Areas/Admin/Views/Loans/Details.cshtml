@@ -1,0 +1,19 @@
+@model LoanRecord
+@{
+    ViewData["Title"] = $"Chi tiết phiếu mượn #{Model.Id}";
+    var returnedCount = Model.Items.Count(x => x.ReturnedAtUtc != null);
+}
+<div class="card"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start pt-3 pb-2 gap-2"><div><h5 class="card-title mb-1">Phiếu mượn #@Model.Id</h5><p class="text-muted mb-0">Lập ngày @Model.BorrowedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p></div><a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Danh sách phiếu</a></div>
+    <div class="row g-3 mb-4"><div class="col-md-4"><strong>Bạn đọc</strong><div>@Model.Borrower.FullName (@Model.Borrower.UserName)</div></div><div class="col-md-4"><strong>Nhân viên lập</strong><div>@(Model.ProcessedBy?.FullName ?? "—")</div></div><div class="col-md-4"><strong>Ghi chú</strong><div>@(string.IsNullOrWhiteSpace(Model.Notes) ? "—" : Model.Notes)</div></div></div>
+    <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Tên sách</th><th>Mã bản sách</th><th>Hạn trả</th><th>Ngày trả</th><th>Tình trạng</th><th class="text-end">Thao tác</th></tr></thead><tbody>
+    @foreach (var item in Model.Items.OrderBy(x => x.ReturnedAtUtc.HasValue).ThenBy(x => x.DueAtUtc))
+    {
+        <tr><td>@item.BookCopy.Book.Title</td><td>@item.BookCopy.Barcode</td><td>@item.DueAtUtc.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@(item.ReturnedAtUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+            <td>@if (item.ReturnedAtUtc.HasValue) { <span class="badge bg-success">Đã trả</span> } else { <span class="badge bg-warning text-dark">Chưa trả</span> }</td>
+            <td class="text-end">@if (item.ReturnedAtUtc is null) { <form asp-action="Return" method="post" class="d-inline" onsubmit="return confirm('Ghi nhận đã trả cuốn sách này?');"><input type="hidden" name="id" value="@item.Id" /><input type="hidden" name="loanId" value="@Model.Id" /><button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Ghi nhận trả</button></form> }</td>
+        </tr>
+    }
+    </tbody></table></div>
+    @if (returnedCount == Model.Items.Count) { <div class="alert alert-success mb-0">Phiếu này đã được trả đủ các cuốn sách.</div> }
+</div></div>

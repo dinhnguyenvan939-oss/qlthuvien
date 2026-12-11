@@ -1,0 +1,31 @@
+@model IReadOnlyList<LoanListItemViewModel>
+@{
+    ViewData["Title"] = "Quản lý mượn trả";
+}
+<div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-3"><div class="card info-card"><div class="card-body"><h5 class="card-title">Sách đang mượn</h5><div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-book-half"></i></div><div class="ps-3"><h6>@ViewBag.ActiveCount</h6><span class="text-muted small">bản sách chưa trả</span></div></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card info-card"><div class="card-body"><h5 class="card-title">Phiếu hôm nay</h5><div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-journal-check"></i></div><div class="ps-3"><h6>@ViewBag.TodayCount</h6><span class="text-muted small">phiếu mượn</span></div></div></div></div></div>
+</div>
+<div class="card"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 pb-2 gap-2"><h5 class="card-title mb-0">Danh sách phiếu mượn</h5><a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Lập phiếu mượn</a></div>
+    <form method="get" asp-action="Index" class="row g-2 mb-3">
+        <div class="col-md-5"><input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm bạn đọc, tên sách hoặc mã vạch" /></div>
+        <div class="col-md-3"><select name="status" class="form-select"><option value="">Tất cả phiếu</option><option value="active" selected="@(ViewBag.Status == "active")">Còn sách chưa trả</option><option value="returned" selected="@(ViewBag.Status == "returned")">Đã trả đủ</option></select></div>
+        <div class="col-auto"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Tìm</button></div><div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+    </form>
+    <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead><tr><th>Mã phiếu</th><th>Bạn đọc</th><th>Ngày mượn</th><th>Số cuốn</th><th>Tình trạng trả</th><th>Nhân viên lập</th><th class="text-end">Thao tác</th></tr></thead>
+        <tbody>
+        @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">Chưa có phiếu mượn phù hợp.</td></tr> }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>#@item.Id</td><td>@item.BorrowerName <span class="text-muted">(@item.BorrowerUserName)</span></td>
+                <td>@item.BorrowedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td><td>@item.ItemCount</td>
+                <td>@if (item.IsReturned) { <span class="badge bg-success">Đã trả đủ</span> } else { <span class="badge bg-warning text-dark">Còn @item.UnreturnedCount cuốn</span> }</td>
+                <td>@item.ProcessorName</td><td class="text-end"><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Chi tiết</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</div></div>

@@ -293,10 +293,14 @@ INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel],
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (7, N'Quản lý NXB', 2, 6, 1, 1, NULL, N'Admin', N'Publishers', N'Index', N'bi bi-circle', NULL, NULL)
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (9, N'Quản lý chi tiết sách', 2, 6, 2, 1, NULL, N'Admin', N'Books', N'Index', N'bi bi-circle', NULL, NULL)
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (10, N'Quản lý tác giả', 2, 6, 3, 1, NULL, N'Admin', N'Authors', N'Index', N'bi bi-circle', NULL, NULL)
+INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (11, N'Quản lý tài liệu số', 1, 0, 5, 1, NULL, N'Admin', N'DigitalResources', N'Index', N'bi bi-file-earmark-pdf', NULL, NULL)
+INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (12, N'Quản lý mượn trả', 1, 0, 6, 1, NULL, N'Admin', N'Loans', N'Index', N'bi bi-arrow-left-right', NULL, NULL)
+INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (13, N'Quản lý quá hạn', 1, 0, 7, 1, NULL, N'Admin', N'Overdue', N'Index', N'bi bi-clock-history', NULL, NULL)
 SET IDENTITY_INSERT [dbo].[AdminMenu] OFF
 GO
 SET IDENTITY_INSERT [dbo].[AdminUser] ON 
 INSERT [dbo].[AdminUser] ([UserID], [UserName], [Email], [PasswordHash], [FullName], [IsActive], [RoleId], [CreatedAtUtc]) VALUES (1, N'dinhnguyenvan939@gmail.com', N'dinhnguyenvan939@gmail.com', N'PBKDF2-SHA256$210000$p8YU1EjrZjnsMHGTQjiZ6A==$y5pqUKwqbRkrC8mWZsqlPBL+sv6TCVa3v1WdfHO9WrU=', N'admin1', 1, 1, CAST(N'2026-11-04T04:06:30.5196305' AS DateTime2))
+INSERT [dbo].[AdminUser] ([UserID], [UserName], [Email], [PasswordHash], [FullName], [IsActive], [RoleId], [CreatedAtUtc]) VALUES (2, N'docgia1', N'docgia1@example.com', N'PBKDF2-SHA256$210000$AAAAAAAAAAAAAAAAAAAAAA==$MOqU/AVj5sQFzHhNEACO23BV2aA0vIgqnsmfeE9uNlQ=', N'Nguyễn Minh Anh', 1, 3, CAST(N'2026-11-04T04:06:30.5196305' AS DateTime2))
 
 SET IDENTITY_INSERT [dbo].[AdminUser] OFF
 GO
@@ -309,6 +313,18 @@ INSERT [dbo].[tblBanSaoSach] ([Id], [BookId], [Barcode], [Status], [AcquiredAtUt
 INSERT [dbo].[tblBanSaoSach] ([Id], [BookId], [Barcode], [Status], [AcquiredAtUtc]) VALUES (5, 4, N'LIB-000005', N'Available', CAST(N'2025-01-07T00:00:00.0000000' AS DateTime2))
 INSERT [dbo].[tblBanSaoSach] ([Id], [BookId], [Barcode], [Status], [AcquiredAtUtc]) VALUES (6, 5, N'LIB-000006', N'Available', CAST(N'2025-01-07T00:00:00.0000000' AS DateTime2))
 SET IDENTITY_INSERT [dbo].[tblBanSaoSach] OFF
+GO
+SET IDENTITY_INSERT [dbo].[tblPhieuMuon] ON
+INSERT [dbo].[tblPhieuMuon] ([Id], [BorrowerId], [ProcessedById], [BorrowedAtUtc], [Notes]) VALUES (1, 2, 1, DATEADD(day, -2, GETUTCDATE()), N'Phiếu mẫu: đang mượn sách')
+INSERT [dbo].[tblPhieuMuon] ([Id], [BorrowerId], [ProcessedById], [BorrowedAtUtc], [Notes]) VALUES (2, 2, 1, DATEADD(day, -20, GETUTCDATE()), N'Phiếu mẫu: đã trả sách')
+SET IDENTITY_INSERT [dbo].[tblPhieuMuon] OFF
+GO
+SET IDENTITY_INSERT [dbo].[tblChiTietMuon] ON
+INSERT [dbo].[tblChiTietMuon] ([Id], [LoanRecordId], [BookCopyId], [DueAtUtc], [ReturnedAtUtc], [FineAmount]) VALUES (1, 1, 1, DATEADD(day, 12, GETUTCDATE()), NULL, 0)
+INSERT [dbo].[tblChiTietMuon] ([Id], [LoanRecordId], [BookCopyId], [DueAtUtc], [ReturnedAtUtc], [FineAmount]) VALUES (2, 2, 3, DATEADD(day, -15, GETUTCDATE()), DATEADD(day, -18, GETUTCDATE()), 0)
+SET IDENTITY_INSERT [dbo].[tblChiTietMuon] OFF
+GO
+UPDATE [dbo].[tblBanSaoSach] SET [Status] = N'OnLoan' WHERE [Id] = 1
 GO
 SET IDENTITY_INSERT [dbo].[tblDanhMuc] ON 
 

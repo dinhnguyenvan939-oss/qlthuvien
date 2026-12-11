@@ -1,0 +1,28 @@
+@model LoanCreateViewModel
+@{
+    ViewData["Title"] = "Lập phiếu mượn";
+    var readersAvailable = ((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Borrowers).Any();
+}
+<div class="card"><div class="card-body">
+    <h5 class="card-title">Thông tin phiếu mượn</h5>
+    @if (!readersAvailable) { <div class="alert alert-warning">Chưa có tài khoản bạn đọc đang hoạt động. Hãy tạo hoặc mở khóa tài khoản có vai trò Bạn đọc trước.</div> }
+    @if (Model.AvailableCopies.Count == 0) { <div class="alert alert-info">Hiện không có bản sách khả dụng để cho mượn.</div> }
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-6"><label asp-for="BorrowerId" class="form-label"></label><select asp-for="BorrowerId" asp-items="ViewBag.Borrowers" class="form-select"><option value="0">Chọn bạn đọc</option></select><span asp-validation-for="BorrowerId" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="date" class="form-control" /><span asp-validation-for="DueDate" class="text-danger small"></span></div>
+        <div class="col-12"><label class="form-label">Chọn các bản sách còn sẵn</label><span asp-validation-for="SelectedCopyIds" class="d-block text-danger small"></span>
+            @if (Model.AvailableCopies.Count > 0)
+            {
+                <div class="table-responsive border rounded"><table class="table table-hover align-middle mb-0"><thead><tr><th style="width:60px">Chọn</th><th>Tên sách</th><th>ISBN</th><th>Mã bản sách</th></tr></thead><tbody>
+                @foreach (var copy in Model.AvailableCopies)
+                {
+                    <tr><td><input class="form-check-input" type="checkbox" name="SelectedCopyIds" value="@copy.Id" checked="@Model.SelectedCopyIds.Contains(copy.Id)" aria-label="Chọn @copy.BookTitle" /></td><td>@copy.BookTitle</td><td>@copy.ISBN</td><td>@copy.Barcode</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </div>
+        <div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="3"></textarea><span asp-validation-for="Notes" class="text-danger small"></span></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary" disabled="@(!readersAvailable || Model.AvailableCopies.Count == 0)"><i class="bi bi-save"></i> Tạo phiếu mượn</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div>
+    </form>
+</div></div>

@@ -51,7 +51,8 @@ public class DataContext : DbContext
             new AdminMenu { AdminMenuID = 2, ItemName = "Tài khoản & phân quyền", ItemLevel = 1, ParentLevel = 0, ItemOrder = 2, IsActive = true, AreaName = "Admin", ControllerName = "Users", ActionName = "Index", Icon = "bi bi-people", RequiredRole = "Admin" },
             new AdminMenu { AdminMenuID = 3, ItemName = "Quản lý danh mục sách", ItemLevel = 1, ParentLevel = 0, ItemOrder = 3, IsActive = true, Icon = "bi bi-book", IdName = "catalog-nav" },
             new AdminMenu { AdminMenuID = 4, ItemName = "Danh mục", ItemLevel = 2, ParentLevel = 3, ItemOrder = 1, IsActive = true, AreaName = "Admin", ControllerName = "Categories", ActionName = "Index", Icon = "bi bi-circle" },
-            new AdminMenu { AdminMenuID = 5, ItemName = "Thể loại", ItemLevel = 2, ParentLevel = 3, ItemOrder = 2, IsActive = true, AreaName = "Admin", ControllerName = "Genres", ActionName = "Index", Icon = "bi bi-circle" });
+            new AdminMenu { AdminMenuID = 5, ItemName = "Thể loại", ItemLevel = 2, ParentLevel = 3, ItemOrder = 2, IsActive = true, AreaName = "Admin", ControllerName = "Genres", ActionName = "Index", Icon = "bi bi-circle" },
+            new AdminMenu { AdminMenuID = 6, ItemName = "Quản lý quá hạn", ItemLevel = 1, ParentLevel = 0, ItemOrder = 4, IsActive = true, AreaName = "Admin", ControllerName = "Overdue", ActionName = "Index", Icon = "bi bi-clock-history" });
         builder.Entity<AdminMenu>(entity =>
         {
             entity.ToTable("AdminMenu");

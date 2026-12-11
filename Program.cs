@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using qlthuvien.Areas.Admin.Models;
 using qlthuvien.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +45,25 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<DataContext>();
     await db.Database.EnsureCreatedAsync();
+
+    var overdueMenuExists = await db.AdminMenu.AnyAsync(x =>
+        x.AreaName == "Admin" && x.ControllerName == "Overdue" && x.ActionName == "Index");
+    if (!overdueMenuExists)
+    {
+        db.AdminMenu.Add(new AdminMenu
+        {
+            ItemName = "Quản lý quá hạn",
+            ItemLevel = 1,
+            ParentLevel = 0,
+            ItemOrder = 4,
+            IsActive = true,
+            AreaName = "Admin",
+            ControllerName = "Overdue",
+            ActionName = "Index",
+            Icon = "bi bi-clock-history"
+        });
+        await db.SaveChangesAsync();
+    }
 }
 
 app.Run();

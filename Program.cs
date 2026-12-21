@@ -47,6 +47,24 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<DataContext>();
     await db.Database.EnsureCreatedAsync();
+    var statisticsMenuExists = await db.AdminMenu.AnyAsync(x =>
+        x.AreaName == "Admin" && x.ControllerName == "Statistics" && x.ActionName == "Index");
+    if (!statisticsMenuExists)
+    {
+        db.AdminMenu.Add(new AdminMenu
+        {
+            ItemName = "Thống kê",
+            ItemLevel = 1,
+            ParentLevel = 0,
+            ItemOrder = 8,
+            IsActive = true,
+            AreaName = "Admin",
+            ControllerName = "Statistics",
+            ActionName = "Index",
+            Icon = "bi bi-bar-chart-line"
+        });
+        await db.SaveChangesAsync();
+    }
     var overdueMenuExists = await db.AdminMenu.AnyAsync(x =>
         x.AreaName == "Admin" && x.ControllerName == "Overdue" && x.ActionName == "Index");
     if (!overdueMenuExists)
@@ -155,6 +173,49 @@ using (var scope = app.Services.CreateScope())
             await db.SaveChangesAsync();
         }
     }
+
+    var copyTargets = new Dictionary<int, int> { [1] = 5, [2] = 7, [3] = 4, [4] = 10, [5] = 6 };
+    foreach (var (bookId, targetCount) in copyTargets)
+    {
+        if (!await db.tblSach.AnyAsync(x => x.Id == bookId)) continue;
+        var currentCount = await db.BookCopies.CountAsync(x => x.BookId == bookId);
+        for (var number = currentCount + 1; number <= targetCount; number++)
+        {
+            db.BookCopies.Add(new BookCopy
+            {
+                BookId = bookId,
+                Barcode = $"LIB-DEMO-{bookId}-{number:D3}",
+                Status = BookCopyStatus.Available,
+                AcquiredAtUtc = DateTime.UtcNow
+            });
+        }
+    }
+
+    var digitalSamples = new (int BookId, string Title, string FileName)[]
+    {
+        (1, "Phiếu đọc hiểu – Mắt biếc (tài liệu mẫu)", "mat-biec-doc-hieu.txt"),
+        (2, "Phiếu đọc hiểu – Dế Mèn phiêu lưu ký (tài liệu mẫu)", "de-men-phieu-luu-ky-doc-hieu.txt"),
+        (3, "Phiếu đọc hiểu – Chí Phèo (tài liệu mẫu)", "chi-pheo-doc-hieu.txt"),
+        (4, "Ghi chú học tập – Clean Code (tài liệu mẫu)", "clean-code-ghi-chu.txt"),
+        (5, "Phiếu đọc hiểu – 1984 (tài liệu mẫu)", "1984-doc-hieu.txt")
+    };
+    foreach (var sample in digitalSamples)
+    {
+        var filePath = $"App_Data/DigitalResources/{sample.FileName}";
+        if (!await db.tblSach.AnyAsync(x => x.Id == sample.BookId)
+            || await db.DigitalResources.AnyAsync(x => x.FilePath == filePath)) continue;
+
+        db.DigitalResources.Add(new DigitalResource
+        {
+            BookId = sample.BookId,
+            Title = sample.Title,
+            FilePath = filePath,
+            MediaType = "text/plain",
+            IsActive = true,
+            UploadedAtUtc = DateTime.UtcNow
+        });
+    }
+    await db.SaveChangesAsync();
 }
 
 app.Run();

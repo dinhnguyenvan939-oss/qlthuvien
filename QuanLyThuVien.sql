@@ -296,6 +296,7 @@ INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel],
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (11, N'Quản lý tài liệu số', 1, 0, 5, 1, NULL, N'Admin', N'DigitalResources', N'Index', N'bi bi-file-earmark-pdf', NULL, NULL)
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (12, N'Quản lý mượn trả', 1, 0, 6, 1, NULL, N'Admin', N'Loans', N'Index', N'bi bi-arrow-left-right', NULL, NULL)
 INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (13, N'Quản lý quá hạn', 1, 0, 7, 1, NULL, N'Admin', N'Overdue', N'Index', N'bi bi-clock-history', NULL, NULL)
+INSERT [dbo].[AdminMenu] ([AdminMenuID], [ItemName], [ItemLevel], [ParentLevel], [ItemOrder], [IsActive], [ItemTarget], [AreaName], [ControllerName], [ActionName], [Icon], [IdName], [RequiredRole]) VALUES (14, N'Thống kê', 1, 0, 8, 1, NULL, N'Admin', N'Statistics', N'Index', N'bi bi-bar-chart-line', NULL, NULL)
 SET IDENTITY_INSERT [dbo].[AdminMenu] OFF
 GO
 SET IDENTITY_INSERT [dbo].[AdminUser] ON 
@@ -355,6 +356,31 @@ INSERT [dbo].[tblSach] ([Id], [ISBN], [Title], [Description], [PublishedYear], [
 INSERT [dbo].[tblSach] ([Id], [ISBN], [Title], [Description], [PublishedYear], [IsActive], [GenreId], [PublisherId]) VALUES (4, N'9786043452225', N'Clean Code', N'Thực hành viết mã nguồn dễ đọc và dễ bảo trì.', 2022, 1, 6, 1)
 INSERT [dbo].[tblSach] ([Id], [ISBN], [Title], [Description], [PublishedYear], [IsActive], [GenreId], [PublisherId]) VALUES (5, N'9786043563337', N'1984', N'Tiểu thuyết kinh điển về xã hội phản địa đàng.', 2023, 1, 1, 1)
 SET IDENTITY_INSERT [dbo].[tblSach] OFF
+GO
+-- Ban sao mau bo sung, tong so ban theo tung dau sach: 5, 7, 4, 10, 6.
+-- Chi them barcode chua ton tai de co the chay lai tren database da co du lieu.
+INSERT [dbo].[tblBanSaoSach] ([BookId], [Barcode], [Status], [AcquiredAtUtc])
+SELECT v.BookId, v.Barcode, N'Available', SYSUTCDATETIME()
+FROM (VALUES
+    (1, N'LIB-DEMO-1-003'), (1, N'LIB-DEMO-1-004'), (1, N'LIB-DEMO-1-005'),
+    (2, N'LIB-DEMO-2-002'), (2, N'LIB-DEMO-2-003'), (2, N'LIB-DEMO-2-004'), (2, N'LIB-DEMO-2-005'), (2, N'LIB-DEMO-2-006'), (2, N'LIB-DEMO-2-007'),
+    (3, N'LIB-DEMO-3-002'), (3, N'LIB-DEMO-3-003'), (3, N'LIB-DEMO-3-004'),
+    (4, N'LIB-DEMO-4-002'), (4, N'LIB-DEMO-4-003'), (4, N'LIB-DEMO-4-004'), (4, N'LIB-DEMO-4-005'), (4, N'LIB-DEMO-4-006'), (4, N'LIB-DEMO-4-007'), (4, N'LIB-DEMO-4-008'), (4, N'LIB-DEMO-4-009'), (4, N'LIB-DEMO-4-010'),
+    (5, N'LIB-DEMO-5-002'), (5, N'LIB-DEMO-5-003'), (5, N'LIB-DEMO-5-004'), (5, N'LIB-DEMO-5-005'), (5, N'LIB-DEMO-5-006')
+) AS v(BookId, Barcode)
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[tblBanSaoSach] c WHERE c.Barcode = v.Barcode)
+GO
+-- Tai lieu dien tu mau la phieu doc hieu/ghi chu tu soan, khong phai noi dung sach.
+INSERT [dbo].[tblTaiLieuSo] ([BookId], [Title], [FilePath], [MediaType], [IsActive], [UploadedAtUtc])
+SELECT v.BookId, v.Title, v.FilePath, N'text/plain', 1, SYSUTCDATETIME()
+FROM (VALUES
+    (1, N'Phiếu đọc hiểu – Mắt biếc (tài liệu mẫu)', N'App_Data/DigitalResources/mat-biec-doc-hieu.txt'),
+    (2, N'Phiếu đọc hiểu – Dế Mèn phiêu lưu ký (tài liệu mẫu)', N'App_Data/DigitalResources/de-men-phieu-luu-ky-doc-hieu.txt'),
+    (3, N'Phiếu đọc hiểu – Chí Phèo (tài liệu mẫu)', N'App_Data/DigitalResources/chi-pheo-doc-hieu.txt'),
+    (4, N'Ghi chú học tập – Clean Code (tài liệu mẫu)', N'App_Data/DigitalResources/clean-code-ghi-chu.txt'),
+    (5, N'Phiếu đọc hiểu – 1984 (tài liệu mẫu)', N'App_Data/DigitalResources/1984-doc-hieu.txt')
+) AS v(BookId, Title, FilePath)
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[tblTaiLieuSo] d WHERE d.BookId = v.BookId AND d.FilePath = v.FilePath)
 GO
 INSERT [dbo].[tblSach_TacGia] ([BookId], [AuthorId], [Contribution]) VALUES (1, 1, N'Tác giả')
 INSERT [dbo].[tblSach_TacGia] ([BookId], [AuthorId], [Contribution]) VALUES (2, 2, N'Tác giả')

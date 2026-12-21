@@ -1,0 +1,18 @@
+TÀI LIỆU MẪU – CLEAN CODE
+Phiếu ghi chú học tập về chất lượng mã nguồn
+
+Đây là tài liệu phụ trợ do dự án Quản lý thư viện biên soạn để minh họa chức năng tài liệu số. Không trích lại nội dung sách.
+
+Checklist đọc và thực hành:
+- Đặt tên biến, hàm và lớp thể hiện rõ mục đích.
+- Giữ hàm tập trung vào một nhiệm vụ dễ mô tả.
+- Hạn chế lặp logic; khi sửa, kiểm tra các nơi gọi dùng chung.
+- Viết kiểm thử cho hành vi quan trọng và trường hợp biên.
+- Khi đọc một đoạn code, thử giải thích được ý nghĩa mà không cần dựa vào bình luận dài.
+
+Bài tập:
+1. Chọn một hàm dài trong dự án học tập và chia thành các bước có tên rõ nghĩa.
+2. Tìm một đoạn code lặp và đề xuất cách dùng chung.
+3. Viết một test mô tả hành vi mong đợi trước khi chỉnh sửa.
+
+Tham khảo mô tả sách: Pearson – https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship/P200000009044

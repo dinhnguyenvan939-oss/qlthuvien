@@ -1,27 +1,34 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using qlthuvien.Models;
 
 namespace qlthuvien.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly DataContext _db;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(DataContext db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        _logger = logger;
+        var books = await _db.tblSach.AsNoTracking()
+            .Where(x => x.IsActive && x.Genre.IsActive && x.Genre.Category.IsActive)
+            .Include(x => x.Genre).ThenInclude(x => x.Category)
+            .Include(x => x.Publisher)
+            .Include(x => x.BookAuthors).ThenInclude(x => x.Author)
+            .Include(x => x.Copies)
+            .Include(x => x.DigitalResources)
+            .OrderByDescending(x => x.Id).Take(8).ToListAsync();
+
+        return View(new CatalogIndexViewModel
+        {
+            Books = books.Select(CatalogBookCardViewModel.From).ToList()
+        });
     }
 
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

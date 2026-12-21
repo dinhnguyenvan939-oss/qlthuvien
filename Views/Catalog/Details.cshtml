@@ -1,0 +1,75 @@
+@model qlthuvien.Models.CatalogBookDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết sách";
+}
+
+<div class="mb-3"><a asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại tra cứu</a></div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <span class="badge text-bg-light">@Model.Book.CategoryName · @Model.Book.GenreName</span>
+            <h1 class="h2 mt-3">@Model.Book.Title</h1>
+            <p class="text-secondary">@Model.Book.AuthorNames</p>
+            <hr />
+            <dl class="row">
+                <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">@Model.Book.ISBN</dd>
+                <dt class="col-sm-3">Nhà xuất bản</dt><dd class="col-sm-9">@Model.Book.PublisherName</dd>
+                <dt class="col-sm-3">Năm xuất bản</dt><dd class="col-sm-9">@(Model.Book.PublishedYear?.ToString() ?? "Chưa cập nhật")</dd>
+                <dt class="col-sm-3">Bản có thể mượn</dt><dd class="col-sm-9">@Model.Book.AvailableCopies</dd>
+            </dl>
+            <h2 class="h5 mt-4">Giới thiệu</h2>
+            <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Book.Description) ? "Chưa có phần giới thiệu cho sách này." : Model.Book.Description)</p>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h5 card-title">Tài liệu điện tử</h2>
+            @if (Model.DigitalResources.Count == 0)
+            {
+                <p class="text-secondary mb-0">Sách chưa có tài liệu điện tử đi kèm.</p>
+            }
+            else
+            {
+                <p class="small text-secondary">Đăng nhập bằng tài khoản bạn đọc để tải tài liệu.</p>
+                @foreach (var resource in Model.DigitalResources)
+                {
+                    <div class="border rounded p-3 mb-2">
+                        <div class="fw-semibold"><i class="bi bi-file-earmark-text text-primary me-1"></i>@resource.Title</div>
+                        <div class="small text-secondary mb-2">@resource.MediaType</div>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-action="Download" asp-route-id="@resource.Id" class="btn btn-sm btn-outline-primary">Tải tài liệu</a>
+                        }
+                        else
+                        {
+                            <a asp-area="Admin" asp-controller="Login" asp-action="Index" class="btn btn-sm btn-outline-primary">Đăng nhập để tải</a>
+                        }
+                    </div>
+                }
+            }
+        </div></div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+        {
+            <a asp-area="Admin" asp-controller="Loans" asp-action="Create" class="btn btn-primary w-100">Lập phiếu mượn</a>
+        }
+        else if (User.IsInRole("Reader"))
+        {
+            @if (Model.IsCurrentReaderBorrowing)
+            {
+                <div class="alert alert-info">Bạn đang mượn một bản của sách này nên chưa thể mượn thêm bản cùng đầu sách. Vui lòng trả sách trước.</div>
+            }
+            <form asp-controller="ReaderLoans" asp-action="Borrow" method="post">
+                <input type="hidden" name="bookId" value="@Model.Book.Id" />
+                <button type="submit" class="btn btn-primary w-100" disabled="@(Model.Book.AvailableCopies == 0 || Model.IsCurrentReaderBorrowing)">
+                    @(Model.IsCurrentReaderBorrowing ? "Đang mượn sách này" : Model.Book.AvailableCopies > 0 ? "Mượn sách" : "Hết bản có thể mượn")
+                </button>
+            </form>
+            <a asp-controller="ReaderLoans" asp-action="Index" class="btn btn-outline-primary w-100 mt-2">Phiếu mượn của tôi</a>
+        }
+        else
+        {
+            <a asp-area="Admin" asp-controller="Login" asp-action="Index" class="btn btn-primary w-100">Đăng nhập để mượn</a>
+        }
+    </div>
+</div>

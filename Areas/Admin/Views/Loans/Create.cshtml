@@ -11,7 +11,7 @@
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <div class="col-md-6"><label asp-for="BorrowerId" class="form-label"></label><select asp-for="BorrowerId" asp-items="ViewBag.Borrowers" class="form-select"><option value="0">Chọn bạn đọc</option></select><span asp-validation-for="BorrowerId" class="text-danger small"></span></div>
         <div class="col-md-6"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="date" class="form-control" /><span asp-validation-for="DueDate" class="text-danger small"></span></div>
-        <div class="col-12"><label class="form-label">Chọn các bản sách còn sẵn</label><span asp-validation-for="SelectedCopyIds" class="d-block text-danger small"></span>
+        <div class="col-12"><label class="form-label">Chọn các bản sách còn sẵn</label><div class="form-text mb-2">Có thể chọn nhiều đầu sách khác nhau; mỗi đầu sách chỉ chọn một bản và bạn đọc không được mượn trùng đầu sách đang chưa trả.</div><span asp-validation-for="SelectedCopyIds" class="d-block text-danger small"></span>
             @if (Model.AvailableCopies.Count > 0)
             {
                 <div class="table-responsive border rounded"><table class="table table-hover align-middle mb-0"><thead><tr><th style="width:60px">Chọn</th><th>Tên sách</th><th>ISBN</th><th>Mã bản sách</th></tr></thead><tbody>

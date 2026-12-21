@@ -62,7 +62,7 @@ public class LoginController : Controller
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "Home", new { area = "" });
     }
 
     [AllowAnonymous]

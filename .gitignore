@@ -470,6 +470,9 @@ $RECYCLE.BIN/
 
 # Uploaded digital library resources (keep uploaded binaries out of Git)
 /App_Data/DigitalResources/
+!/App_Data/DigitalResources/
+!/App_Data/DigitalResources/*.txt
+/App_Data/DigitalResources/*.pdf
 
 # Windows Installer files
 *.cab

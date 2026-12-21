@@ -1,0 +1,97 @@
+@model qlthuvien.Areas.Admin.Models.StatisticsViewModel
+
+@{
+    ViewData["Title"] = "Thống kê";
+    var maxMonthlyCount = Math.Max(1, Model.MonthlyLoans.Max(x => x.Count));
+}
+
+<section class="section dashboard">
+    <div class="d-flex justify-content-end mb-3">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <label for="year" class="form-label mb-0">Năm thống kê</label>
+            <select id="year" name="year" class="form-select" onchange="this.form.submit()">
+                @foreach (var year in Model.AvailableYears)
+                {
+                <option value="@year" selected="@(year == Model.Year ? "selected" : null)">@year</option>
+                }
+            </select>
+            <noscript><button type="submit" class="btn btn-primary">Xem</button></noscript>
+        </form>
+    </div>
+
+    <div class="row">
+        <div class="col-xxl-3 col-md-6">
+            <div class="card info-card books-card"><div class="card-body">
+                <h5 class="card-title">Đầu sách <span>| đang hoạt động</span></h5>
+                <div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-book"></i></div><div class="ps-3"><h6>@Model.ActiveBookCount</h6><span class="text-muted small">@Model.AvailableCopyCount / @Model.CopyCount bản đang sẵn sàng</span></div></div>
+            </div></div>
+        </div>
+        <div class="col-xxl-3 col-md-6">
+            <div class="card info-card customers-card"><div class="card-body">
+                <h5 class="card-title">Bạn đọc <span>| hoạt động</span></h5>
+                <div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-people"></i></div><div class="ps-3"><h6>@Model.ReaderCount</h6><span class="text-muted small">tài khoản bạn đọc</span></div></div>
+            </div></div>
+        </div>
+        <div class="col-xxl-3 col-md-6">
+            <div class="card info-card revenue-card"><div class="card-body">
+                <h5 class="card-title">Phiếu mượn <span>| @Model.Year</span></h5>
+                <div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-journal-arrow-up"></i></div><div class="ps-3"><h6>@Model.LoanRecordCount</h6><span class="text-muted small">phiếu đã lập trong năm</span></div></div>
+            </div></div>
+        </div>
+        <div class="col-xxl-3 col-md-6">
+            <div class="card info-card"><div class="card-body">
+                <h5 class="card-title">Đang mượn <span>| hiện tại</span></h5>
+                <div class="d-flex align-items-center"><div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-arrow-left-right"></i></div><div class="ps-3"><h6>@Model.ActiveLoanItemCount</h6><span class="text-muted small">@Model.OverdueItemCount cuốn quá hạn</span></div></div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card"><div class="card-body">
+                <h5 class="card-title">Lượt lập phiếu mượn <span>| theo tháng năm @Model.Year</span></h5>
+                @foreach (var month in Model.MonthlyLoans)
+                {
+                    var width = month.Count == 0 ? 0 : Math.Max(3, (int)Math.Round(month.Count * 100d / maxMonthlyCount));
+                    <div class="row align-items-center mb-3">
+                        <div class="col-3 col-md-2 small">@month.Month</div>
+                        <div class="col"><div class="progress" style="height: 18px"><div class="progress-bar" role="progressbar" style="width: @(width)%" aria-valuenow="@month.Count" aria-valuemin="0" aria-valuemax="@maxMonthlyCount"></div></div></div>
+                        <div class="col-2 col-md-1 text-end small">@month.Count</div>
+                    </div>
+                }
+            </div></div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card"><div class="card-body">
+                <h5 class="card-title">Tổng tiền phạt <span>| ghi nhận năm @Model.Year</span></h5>
+                <h3 class="text-primary">@Model.RecordedFines.ToString("N0") đ</h3>
+                <p class="text-muted small mb-0">Tính từ tiền phạt lưu trong chi tiết mượn có ngày trả thuộc năm đã chọn.</p>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card"><div class="card-body">
+        <h5 class="card-title">Sách được mượn nhiều <span>| năm @Model.Year</span></h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th scope="col">#</th><th scope="col">Tên sách</th><th scope="col" class="text-end">Số lượt mượn</th></tr></thead>
+                <tbody>
+                    @if (Model.PopularBooks.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-4">Chưa có dữ liệu mượn trong năm @Model.Year.</td></tr>
+                    }
+                    else
+                    {
+                        var rank = 1;
+                        @foreach (var book in Model.PopularBooks)
+                        {
+                            <tr><th scope="row">@rank</th><td>@book.Title</td><td class="text-end">@book.BorrowCount</td></tr>
+                            rank++;
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div></div>
+</section>

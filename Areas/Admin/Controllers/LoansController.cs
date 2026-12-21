@@ -70,7 +70,7 @@ public class LoansController : Controller
         if (model.DueDate.Date < DateTime.Today)
             ModelState.AddModelError(nameof(model.DueDate), "Hạn trả không được nằm trước hôm nay.");
         if (model.SelectedCopyIds.Count == 0)
-            ModelState.AddModelError(nameof(model.SelectedCopyIds), "Chọn ít nhất một cuốn sách để lập phiếu.");
+            ModelState.AddModelError(nameof(model.SelectedCopyIds), "Chọn ít nhất một bản sách để lập phiếu.");
         if (model.SelectedCopyIds.Distinct().Count() != model.SelectedCopyIds.Count)
             ModelState.AddModelError(nameof(model.SelectedCopyIds), "Danh sách bản sách bị trùng.");
 
@@ -97,6 +97,28 @@ public class LoansController : Controller
         {
             await transaction.RollbackAsync();
             ModelState.AddModelError(nameof(model.SelectedCopyIds), "Có bản sách vừa được mượn hoặc không còn khả dụng. Hãy chọn lại.");
+            await LoadCreateOptionsAsync(model);
+            return View(model);
+        }
+
+        var duplicateBook = copies.GroupBy(x => x.BookId).Any(group => group.Count() > 1);
+        if (duplicateBook)
+        {
+            await transaction.RollbackAsync();
+            ModelState.AddModelError(nameof(model.SelectedCopyIds), "Mỗi phiếu chỉ được chọn một bản cho mỗi đầu sách.");
+            await LoadCreateOptionsAsync(model);
+            return View(model);
+        }
+
+        var selectedBookIds = copies.Select(x => x.BookId).ToArray();
+        var alreadyBorrowedBook = await _db.LoanItems.AnyAsync(x =>
+            x.LoanRecord.BorrowerId == borrower!.UserID
+            && x.ReturnedAtUtc == null
+            && selectedBookIds.Contains(x.BookCopy.BookId));
+        if (alreadyBorrowedBook)
+        {
+            await transaction.RollbackAsync();
+            ModelState.AddModelError(nameof(model.SelectedCopyIds), "Bạn đọc đang mượn ít nhất một trong các đầu sách đã chọn. Chỉ có thể mượn thêm đầu sách khác hoặc trả bản đang mượn trước.");
             await LoadCreateOptionsAsync(model);
             return View(model);
         }
